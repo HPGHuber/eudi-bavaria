@@ -15,10 +15,11 @@ pipeline within the EU framework.
 | Path | Description |
 |---|---|
 | `app/index.html` | BAYERNPASS wallet prototype (original, no build step, no network) |
-| `app/bavaria-now/index.html` | **BAVARIA.now** — unified running app: wallet + referendum + EUROPASS + crown |
-| `app/referendum/index.html` | Interactive referendum campaign prototype (BayernExit) |
+| `app/bavaria-now/index.html` | **BAVARIA.now** — unified running app: wallet + Dienste hub + referendum + EUROPASS + crown |
+| `app/europe-now/index.html` | **EUROPE.now** — UAE-Pass-style EU super-app: one ID (EUDI Wallet PID), SSO to portals in all member states, QES signing, document vault, pan-EU services catalogue |
 | `docs/architecture.md` | ARF v3.0.0-aligned architecture: roles, trust model, HLR mapping |
 | `docs/europass-mapping.md` | Bavarian qualifications → Europass Digital Credentials (EDC) |
+| `docs/europe-pass.md` | UAE PASS → EUROPE.now feature mapping and federated architecture |
 | `docs/roadmap.md` | Phased plan: Bavarian pilot → national rollout → EUROPASS |
 | `docs/referendum-blueprint.md` | Bavarian secession referendum: real constitutional law + fictional royal clause |
 
