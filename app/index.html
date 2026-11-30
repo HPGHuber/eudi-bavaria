@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAYERNPASS — Bayerischer Pilot des EU Digital Identity Wallet (ARF v3.0.0)</title>
+<style>
+  :root{
+    --bayern-blue:#0b62a4; --bayern-blue-dark:#084a7d; --bayern-light:#e8f2fa;
+    --gold:#d9a441; --ink:#16283b; --paper:#f7fafc; --line:#d3e0ec;
+    --ok:#1c7c3c; --warn:#b45309; --bad:#b91c1c;
+    --radius:14px; --shadow:0 2px 10px rgba(11,98,164,.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:var(--ink); background:var(--paper); line-height:1.5}
+
+  /* Rauten (Bavarian diamond) header */
+  header{
+    background:
+      repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.16) 22px 44px),
+      repeating-linear-gradient(45deg, transparent 0 22px, rgba(255,255,255,.16) 22px 44px),
+      linear-gradient(120deg,var(--bayern-blue-dark),var(--bayern-blue));
+    color:#fff; padding:26px 28px 0;
+  }
+  .brand{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .logo{width:64px;height:64px;border-radius:12px;background:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .logo::before{content:'';position:absolute;inset:6px;
+    background:repeating-linear-gradient(135deg,transparent 0 7px,var(--bayern-blue) 7px 14px),
+    repeating-linear-gradient(45deg,transparent 0 7px,var(--bayern-blue) 7px 14px);
+    border-radius:8px}
+  h1{font-size:1.7rem; letter-spacing:.5px}
+  .tagline{font-size:.85rem; opacity:.92; margin-top:2px}
+  .arf-badge{margin-left:auto; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35);
+    padding:6px 14px; border-radius:999px; font-size:.78rem}
+  nav{display:flex; gap:4px; margin-top:20px; flex-wrap:wrap}
+  nav button{background:transparent; border:none; color:#dbeaf7; padding:12px 18px; font-size:.95rem;
+    cursor:pointer; border-radius:10px 10px 0 0; font-weight:600}
+  nav button:hover{background:rgba(255,255,255,.10); color:#fff}
+  nav button.active{background:var(--paper); color:var(--bayern-blue-dark)}
+
+  main{max-width:1060px; margin:0 auto; padding:26px 20px 60px}
+  section.view{display:none} section.view.active{display:block}
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); margin-bottom:18px}
+  .card h2{font-size:1.1rem; color:var(--bayern-blue-dark); margin-bottom:10px}
+  .muted{color:#5b7085; font-size:.88rem}
+  .pill{display:inline-block; background:var(--bayern-light); color:var(--bayern-blue-dark);
+    border-radius:999px; padding:3px 12px; font-size:.75rem; font-weight:600; margin-right:6px}
+
+  /* persona picker */
+  .personas{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
+  .persona{border:1.5px solid var(--line); border-radius:var(--radius); padding:16px; cursor:pointer; transition:.15s; background:#fff}
+  .persona:hover{border-color:var(--bayern-blue)}
+  .persona.sel{border-color:var(--bayern-blue); background:var(--bayern-light)}
+  .persona b{display:block} .persona small{color:#5b7085}
+
+  /* credentials */
+  .creds{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px}
+  .cred{border:1.5px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#fff; transition:.15s}
+  .cred:hover{border-color:var(--bayern-blue)}
+  .cred-head{padding:12px 16px; display:flex; align-items:center; gap:10px; color:#fff; font-weight:700}
+  .cred-head small{display:block; font-weight:400; opacity:.9}
+  .cred-body{padding:14px 16px}
+  .cred-body dl{font-size:.86rem; display:grid; grid-template-columns:auto 1fr; gap:4px 12px}
+  .cred-body dt{color:#5b7085} .cred-body dd{text-align:right; font-weight:600}
+  .cred-actions{padding:0 16px 14px; display:flex; gap:8px}
+  button.act{background:var(--bayern-blue); color:#fff; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:.85rem; font-weight:600}
+  button.act:hover{background:var(--bayern-blue-dark)}
+  button.act.ghost{background:#fff; color:var(--bayern-blue-dark); border:1.5px solid var(--bayern-blue)}
+  .c-pid{background:linear-gradient(120deg,#084a7d,#0b62a4)}
+  .c-dl{background:linear-gradient(120deg,#155e75,#0e7490)}
+  .c-eak{background:linear-gradient(120deg,#b45309,#d97706)}
+  .c-fam{background:linear-gradient(120deg,#7c3aed,#8b5cf6)}
+  .c-jagd{background:linear-gradient(120deg,#166534,#15803d)}
+  .c-edc{background:linear-gradient(120deg,#1d4ed8,#d9a441)}
+
+  /* modal */
+  .overlay{position:fixed; inset:0; background:rgba(8,40,70,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:16px}
+  .overlay.show{display:flex}
+  .modal{background:#fff; border-radius:var(--radius); max-width:560px; width:100%; max-height:88vh; overflow:auto; padding:22px}
+  .modal h3{color:var(--bayern-blue-dark); margin-bottom:8px}
+  .sdrow{display:flex; align-items:center; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line); font-size:.9rem}
+  .sdrow:last-of-type{border-bottom:none}
+  .sdrow input{transform:scale(1.25); accent-color:var(--bayern-blue)}
+  .sdrow .tag{margin-left:auto; font-size:.72rem; color:#5b7085}
+  .checks{margin:12px 0}
+  .checks div{padding:6px 0; font-size:.9rem}
+  .ok{color:var(--ok); font-weight:700} .bad{color:var(--bad); font-weight:700}
+  pre.json{background:#0e2233; color:#cfe6f7; border-radius:10px; padding:14px; font-size:.76rem; overflow:auto; max-height:320px}
+  .qr{display:flex; gap:8px; padding:6px; background:#fff; border:1px solid var(--line); width:max-content; margin:10px 0}
+  .qr i{width:14px;height:14px;background:var(--ink); display:block}
+  .qr i.w{background:transparent}
+
+  table{width:100%; border-collapse:collapse; font-size:.88rem}
+  th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:var(--bayern-light); color:var(--bayern-blue-dark)}
+  .flow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0}
+  .flow .step{background:var(--bayern-light); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:.82rem}
+  .flow .arrow{color:var(--bayern-blue); font-weight:800}
+  .banner{background:linear-gradient(120deg,#084a7d0f,#d9a44122); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; margin-bottom:18px; font-size:.92rem}
+  footer{text-align:center; color:#5b7085; font-size:.8rem; padding:24px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>BAYERNPASS</h1>
+      <div class="tagline">Bayerischer Pilot des EU Digital Identity Wallet · Draft für EUROPASS</div>
+    </div>
+    <span class="arf-badge">ARF v3.0.0 · 21.07.2026</span>
+  </div>
+  <nav>
+    <button data-v="wallet" class="active">🗺️ Wallet</button>
+    <button data-v="verifier">🔍 Verifier</button>
+    <button data-v="europass">🎓 EUROPASS</button>
+    <button data-v="arch">📐 Architektur</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ WALLET ============ -->
+<section id="v-wallet" class="view active">
+  <div class="banner">
+    <b>Prototyp-Hinweis:</b> Diese Demonstration simuliert Issuance (OpenID4VCI),
+    Presentation (OpenID4VP / ISO 18013-5) und Verifikation. Es werden keine echten
+    Signaturen erzeugt und keine Daten übertragen. Auswahl der Attribute =
+    <i>Selective Disclosure</i> (SD-JWT / mdoc).
+  </div>
+
+  <div class="card">
+    <h2>1 · Persona wählen</h2>
+    <p class="muted">Drei typische bayerische Nutzer:innen mit unterschiedlichen Attestierungsbedarfen.</p>
+    <br>
+    <div class="personas" id="personas"></div>
+  </div>
+
+  <div class="card" id="walletCard" style="display:none">
+    <h2>2 · Wallet-Inhalt <span id="personaName" class="pill"></span></h2>
+    <p class="muted">
+      Ausgestellt nach ARF-Regelbüchern: PID (Bund, dominierte eID), mDL
+      (<code>de.bayern.dl.1</code>), EAAs bayerischer Behörden. Klick auf
+      <b>„Vorlegen“</b> startet den OpenID4VP-Flow mit Selective Disclosure.
+    </p>
+    <br>
+    <div class="creds" id="creds"></div>
+  </div>
+</section>
+
+<!-- ============ VERIFIER ============ -->
+<section id="v-verifier" class="view">
+  <div class="card">
+    <h2>Letzte Presentation</h2>
+    <p class="muted">Validierungskette des Verifiers nach ARF Kap. 6–7: Signatur →
+    Trust-Anchor (ETSI TS 119 612 / 119 602 LoTE) → Statusliste (Revocation) →
+    Richtlinienprüfung (Mindestangaben).</p>
+    <div id="verifierEmpty" class="muted" style="padding:16px 0">
+      Noch keine Presentation. Legen Sie im Wallet eine Attestierung vor.
+    </div>
+    <div id="verifierBody" style="display:none">
+      <div class="checks" id="vChecks"></div>
+      <h3 style="margin:10px 0 6px; font-size:.95rem">Empfangene Attribute</h3>
+      <table id="vClaims"><tbody></tbody></table>
+      <h3 style="margin:14px 0 6px; font-size:.95rem">Presentation (VP-Token, simuliert)</h3>
+      <pre class="json" id="vJson"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EUROPASS ============ -->
+<section id="v-europass" class="view">
+  <div class="banner">
+    <b>BAYERNPASS als Draft für EUROPASS:</b> bayerische Qualifikationen werden als
+    <b>Europass Digital Credentials (EDC v5, W3C VC 2.0)</b> mit European-Learning-Model-
+    Taxonomie ausgestellt — ein Meisterbrief aus Landshut ist damit maschinenlesbar
+    in ganz Europa.
+  </div>
+  <div class="card">
+    <h2>Mapping: Bayern → Europass</h2>
+    <table>
+      <thead><tr><th>Bayerische Qualifikation</th><th>Aussteller</th><th>EDC-Typ</th><th>EQF</th></tr></thead>
+      <tbody>
+        <tr><td>Bayerisches Abitur (LehrplanPLUS)</td><td>StMUK / Gymnasien</td><td>Diploma</td><td>4</td></tr>
+        <tr><td>Fachabitur / BOS</td><td>Berufsoberschulen</td><td>Diploma</td><td>4</td></tr>
+        <tr><td>IHK-Fachinformatiker:in</td><td>IHK München &amp; Oberbayern</td><td>Qualification + Supplement</td><td>4</td></tr>
+        <tr><td>Meisterprüfung (Teile I–IV)</td><td>Handwerkskammer</td><td>Qualification</td><td>5–6</td></tr>
+        <tr><td>Bachelor / Master</td><td>TUM · LMU · FAU · UniBW</td><td>Diploma + Supplement</td><td>6 / 7</td></tr>
+        <tr><td>Jagdschein</td><td>Untere Jagdbehörden</td><td>Certificate (reg. Beruf, RL 2005/36/EG)</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Issue-Simulation: Europass-Abitur</h2>
+    <p class="muted">Erstellt eine EDC-VerifiableDiploma-Credential und legt sie in die
+    aktive Wallet. Lernergebnisse als ESCO-Referenzen, EQF 4, ISCED-F 0011.</p>
+    <div class="flow">
+      <span class="step">Schulverwaltung Bayern (MeBIS)</span><span class="arrow">→</span>
+      <span class="step">EDC v5 (W3C VC 2.0)</span><span class="arrow">→</span>
+      <span class="step">OpenID4VCI Issue</span><span class="arrow">→</span>
+      <span class="step">BAYERNPASS Wallet</span><span class="arrow">→</span>
+      <span class="step">EU-weite Verifikation</span>
+    </div>
+    <button class="act" onclick="issueEuropass()">🎓 Europass-Diploma ausstellen</button>
+    <div id="edcResult" style="display:none; margin-top:14px">
+      <pre class="json" id="edcJson"></pre>
+      <p class="muted" style="margin-top:8px">✅ Der Credential wurde in die Wallet gelegt — siehe Tab „Wallet“.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITEKTUR ============ -->
+<section id="v-arch" class="view">
+  <div class="card">
+    <h2>ARF-v3.0.0-Ausrichtung (Auszug)</h2>
+    <table>
+      <thead><tr><th>ARF-Thema</th><th>Umsetzung in BAYERNPASS</th></tr></thead>
+      <tbody>
+        <tr><td>Relying-Party-Services (§3.11.2, Topic 44)</td><td>Bayerische RPs als Dienste im <b>bundesweiten</b> Register (CIR 2025/848)</td></tr>
+        <tr><td>Trust-Anchor-Abruf (neu in v3.0.0)</td><td>Dual: Trusted Lists (ETSI TS 119 612) <b>und</b> LoTEs (ETSI TS 119 602)</td></tr>
+        <tr><td>Wallet-to-Wallet (Topic J)</td><td>Z. B. Jagdschein-Vorlage an Jagdgenossenschaft, Pflege-Koordination</td></tr>
+        <tr><td>Wallet Unit Attestation (Topic C)</td><td>WUA an Issuer bei jeder Credential-Ausstellung</td></tr>
+        <tr><td>Selektive Offenlegung</td><td>SD-JWT salted disclosures (remote), mdoc Element-Throttling (Nähe)</td></tr>
+        <tr><td>Altersprädikate (Topic G)</td><td><code>over_18</code> ohne Preisgabe des Geburtsdatums</td></tr>
+        <tr><td>Revocation</td><td>Token Status List pro Issuer, 24-h-SLA, Wallet-Prüfung vor Vorlage</td></tr>
+        <tr><td>Conformance (§7.5 FCAF)</td><td>Test gegen conformance.eudi.dev vor jedem Release</td></tr>
+        <tr><td>Accessibility (ARF Kap. 8)</td><td>Ziel WCAG 2.2 AA, Leichte-Sprache-Modus</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Issuance- &amp; Presentation-Flow (simuliert)</h2>
+    <div class="flow">
+      <span class="step">Wallet-Init (WSCD-Key, WUA)</span><span class="arrow">→</span>
+      <span class="step">Issuer (Landratsamt/LGL/ZBFS)</span><span class="arrow">→</span>
+      <span class="step">OpenID4VCI Offer</span><span class="arrow">→</span>
+      <span class="step">Credential in Wallet</span><span class="arrow">→</span>
+      <span class="step">OpenID4VP Presentation</span><span class="arrow">→</span>
+      <span class="step">Verifier-Prüfkette</span>
+    </div>
+    <p class="muted">Vollständige Beschreibung: <code>docs/architecture.md</code> ·
+    Rollout: <code>docs/roadmap.md</code> · Qualifikations-Mapping: <code>docs/europass-mapping.md</code></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ PRESENTATION MODAL ============ -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="mTitle">Vorlegen</h3>
+    <p class="muted" id="mScenario">Verifier fordert Attributmenge an …</p>
+    <div id="mRows" style="margin:12px 0"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end">
+      <button class="act ghost" onclick="closeModal()">Abbrechen</button>
+      <button class="act" id="mGo" onclick="doPresent()">Present via OpenID4VP</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  BAYERNPASS · Designstudie · Kein offizielles Angebot des Freistaates Bayern oder der Europäischen Kommission ·
+  Grundlage: <a href="https://eudi.dev/3.0.0/">ARF v3.0.0</a> · Regulation (EU) No 910/2014
+</footer>
+
+<script>
+const P = {
+  anna: {
+    name: "Anna Huber", city: "München", role: "Angestellte, 34",
+    creds: [
+      { id:"pid", cls:"c-pid", icon:"🪪", name:"PID — Personalausweis", issuer:"Bund (dominierte eID) · via BLfDS",
+        fmt:"SD-JWT VC · eu.europa.ec.eudi.pid.1",
+        claims:[["family_name","Huber",1],["given_name","Anna",1],["birth_date","1991-04-12",1],
+                ["residence_address","Sendlinger Str. 42, 80331 München",1],
+                ["over_18","ZK-Prädikat ✔",0],["nationality","DE",0]] },
+      { id:"dl", cls:"c-dl", icon:"🚗", name:"Fahrerlaubnis", issuer:"KVR München",
+        fmt:"mdoc · de.bayern.dl.1 (ISO 18013-5)",
+        claims:[["licence_categories","B, BE, AM",1],["issue_date","2012-08-01",1],
+                ["expiry_date","2032-08-01",0],["restrictions","keine",0]] },
+      { id:"eak", cls:"c-eak", icon:"🤝", name:"Bayerische Ehrenamtskarte", issuer:"LGL / Beauftragte für Ehrenamt",
+        fmt:"EAA · de.bayern.eak.1",
+        claims:[["card_number","EAK-2026-88431",0],["tier","Standard",1],
+                ["organisation","BRK Wasserwacht München",1],["valid_until","2028-12-31",0]] }
+    ]
+  },
+  josef: {
+    name: "Josef Maier", city: "Landshut", role: "Landwirt, 51",
+    creds: [
+      { id:"pid", cls:"c-pid", icon:"🪪", name:"PID — Personalausweis", issuer:"Bund (dominierte eID) · via BLfDS",
+        fmt:"SD-JWT VC · eu.europa.ec.eudi.pid.1",
+        claims:[["family_name","Maier",1],["given_name","Josef",1],["birth_date","1974-11-03",1],
+                ["residence_address","Ackerweg 7, 84028 Landshut",1],["over_18","ZK-Prädikat ✔",0]] },
+      { id:"jagd", cls:"c-jagd", icon:"🦌", name:"Jagdschein", issuer:"Untere Jagdbehörde Landshut",
+        fmt:"EAA · de.bayern.jagdschein.1",
+        claims:[["valid_from","2026-04-01",1],["valid_until","2029-03-31",1],
+                ["districts","Landshut, Dingolfing-Landau",1],["waffenrecht","§-Nachweis geprüft",0]] },
+      { id:"dl", cls:"c-dl", icon:"🚜", name:"Fahrerlaubnis", issuer:"Landratsamt Landshut",
+        fmt:"mdoc · de.bayern.dl.1 (ISO 18013-5)",
+        claims:[["licence_categories","B, BE, T, L",1],["issue_date","1996-05-20",1],["expiry_date","2033-05-20",0]] }
+    ]
+  },
+  leyla: {
+    name: "Leyla Yılmaz", city: "Nürnberg", role: "Auszubildende, 21",
+    creds: [
+      { id:"pid", cls:"c-pid", icon:"🪪", name:"PID — Personalausweis", issuer:"Bund (dominierte eID) · via BLfDS",
+        fmt:"SD-JWT VC · eu.europa.ec.eudi.pid.1",
+        claims:[["family_name","Yılmaz",1],["given_name","Leyla",1],["birth_date","2004-03-12",1],
+                ["residence_address","Königsstr. 15, 90402 Nürnberg",1],["over_18","ZK-Prädikat ✔",0]] },
+      { id:"fam", cls:"c-fam", icon:"👨‍👩‍👧", name:"Bayerischer Familienpass", issuer:"ZBFS",
+        fmt:"EAA · de.bayern.familienpass.1",
+        claims:[["children_count","1",1],["valid_until","2027-08-31",1],["card_number","FP-2026-55107",0]] },
+      { id:"dl", cls:"c-dl", icon:"🛵", name:"Fahrerlaubnis", issuer:"Landratsamt Fürth",
+        fmt:"mdoc · de.bayern.dl.1 (ISO 18013-5)",
+        claims:[["licence_categories","AM, A1",1],["issue_date","2023-06-15",1],["expiry_date","2031-06-15",0]] }
+    ]
+  }
+};
+
+let cur = null;
+const $ = s => document.querySelector(s);
+
+document.querySelectorAll("nav button").forEach(b =>
+  b.onclick = () => {
+    document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    $("#v-" + b.dataset.v).classList.add("active");
+  });
+
+function renderPersonas(){
+  $("#personas").innerHTML = Object.entries(P).map(([k,p]) =>
+    `<div class="persona ${cur===k?'sel':''}" onclick="pick('${k}')">
+       <b>${p.name}</b><small>${p.role} · ${p.city}</small>
+     </div>`).join("");
+}
+function pick(k){ cur = k; renderPersonas(); renderWallet(); }
+
+function renderWallet(){
+  const p = P[cur];
+  $("#walletCard").style.display = "block";
+  $("#personaName").textContent = p.name;
+  $("#creds").innerHTML = p.creds.map(c =>
+    `<div class="cred">
+       <div class="cred-head ${c.cls}"><span style="font-size:1.5rem">${c.icon}</span>
+         <div>${c.name}<small>${c.issuer}</small></div></div>
+       <div class="cred-body">
+         <dl>${c.claims.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+         <p class="muted" style="margin-top:10px">${c.fmt}</p>
+       </div>
+       <div class="cred-actions">
+         <button class="act" onclick="openPresent('${c.id}')">Vorlegen …</button>
+       </div>
+     </div>`).join("");
+}
+
+/* --- Presentation with selective disclosure --- */
+let pres = null;
+const SCENARIOS = {
+  pid:  { verifier:"BayernPortal — Anmeldung", asks:["over_18","given_name","family_name"],
+          note:"Altersprädikat per Zero-Knowledge — Geburtsdatum wird NICHT offengelegt (ARF Topic G)." },
+  dl:   { verifier:"Polizeiinspektion — Verkehrskontrolle (ISO 18013-5 Nähe)", asks:["licence_categories","expiry_date"],
+          note:"Proximity-Presentation per BLE/NFC, gerätesigniert." },
+  eak:  { verifier:"Stadtwerke München — Ermäßigung", asks:["tier","valid_until"],
+          note:"Ehrenamtskarte als berechtigende EAA." },
+  jagd: { verifier:"Wildhüter — Revierkontrolle", asks:["valid_until","districts"],
+          note:"Wallet-to-Wallet-Vorlage (ARF Topic J)." },
+  fam:  { verifier:"Bayer. Schlösserverwaltung — Eintritt", asks:["children_count","valid_until"],
+          note:"Familienpass als Berechtigungsnachweis." },
+  edc:  { verifier:"Universität Lissabon — Zulassung (EU-weit)", asks:["qualification_title","eqf_level"],
+          note:"Europass-EDC, grenzüberschreitend verifizierbar." }
+};
+
+function openPresent(id){
+  const c = P[cur].creds.find(x => x.id === id);
+  const s = SCENARIOS[id] || { verifier:"Verifier", asks:c.claims.map(x=>x[0]), note:"" };
+  pres = { cred:c, scen:s, sel:new Set(s.asks) };
+  $("#mTitle").textContent = "Vorlegen: " + c.name;
+  $("#mScenario").innerHTML = `<b>Anfragender:</b> ${s.verifier}<br>${s.note}`;
+  $("#mRows").innerHTML = c.claims.map(([k,v,sd]) =>
+    `<label class="sdrow">
+       <input type="checkbox" ${s.asks.includes(k)?"checked":""} onchange="toggleClaim('${k}',this.checked)">
+       <span><b>${k}</b> — ${sd ? v : "⚠️ schützenswert"}</span>
+       <span class="tag">${sd ? "offenlegbar" : "Standard"}</span>
+     </label>`).join("");
+  $("#overlay").classList.add("show");
+}
+function toggleClaim(k,on){ on ? pres.sel.add(k) : pres.sel.delete(k); }
+function closeModal(){ $("#overlay").classList.remove("show"); }
+
+function doPresent(){
+  const { cred, scen, sel } = pres;
+  const claims = cred.claims.filter(([k]) => sel.has(k));
+  const vp = {
+    format: cred.fmt.includes("mdoc") ? "mso_mdoc" : "sd-jwt vc",
+    vct_or_doctype: cred.fmt.split("· ").pop(),
+    verifier: scen.verifier,
+    disclosed_claims: Object.fromEntries(claims.map(([k,v]) => [k, v])),
+    salted_disclosures: claims.map(([k]) => "sha256:mock_" + k + "_salt"),
+    status_check: "TSLS: valid (index 0x1F)",
+    proof: { type:"jwt_vp", alg:"ES256", verificationMethod:"did:key:z6Mk…#wscd" }
+  };
+  const checks = [
+    ["Kryptografische Signatur (WSDC-gebunden)", true],
+    ["Trust-Anchor: " + (cred.issuer.includes("IHK")||cred.issuer.includes("StMUK") ? "LoTE (ETSI TS 119 602)" : "Trusted List (ETSI TS 119 612)"), true],
+    ["Statusliste / Revocation (TSLS)", true],
+    ["Richtlinie: Mindestangaben erfüllt", claims.length >= Math.min(2, scen.asks.length)],
+    ["Datensparsamkeit: nur angeforderte Attribute", claims.every(([k]) => scen.asks.includes(k))]
+  ];
+  $("#verifierEmpty").style.display = "none";
+  $("#verifierBody").style.display = "block";
+  $("#vChecks").innerHTML = checks.map(([t,ok]) =>
+    `<div>${ok?'<span class="ok">✔</span>':'<span class="bad">✘</span>'} ${t}</div>`).join("");
+  $("#vClaims").innerHTML = claims.map(([k,v]) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join("");
+  $("#vJson").textContent = JSON.stringify(vp, null, 2);
+  closeModal();
+  document.querySelector('nav button[data-v="verifier"]').click();
+}
+
+/* --- Europass issuance --- */
+function issueEuropass(){
+  const p = P[cur];
+  if(!cur){ alert("Bitte zuerst eine Persona wählen (Tab „Wallet“)."); return; }
+  const edc = {
+    id: "edc", cls:"c-edc", icon:"🎓", name:"Europass Diploma — Abitur",
+    issuer:"StMUK / Schulverwaltung Bayern (MeBIS)",
+    fmt:"W3C VC 2.0 · EDC v5 · VerifiableDiploma",
+    claims:[["qualification_title","Allgemeine Hochschulreife (Bayerisches Abitur)",1],
+            ["eqf_level","4",1],["isced_f_field","0011 — Allgemeine Programme",0],
+            ["learning_outcomes","ESCO/ELM annotiert",0],["awarding_body","Freistaat Bayern",1],
+            ["ects_or_hours","3.620 Unterrichtsstunden",0]]
+  };
+  if(!p.creds.some(c => c.id === "edc")) p.creds.push(edc);
+  const pid = p.creds.find(c => c.id === "pid");
+  const subject = pid.claims[1][1] + " " + pid.claims[0][1];
+  const vc = {
+    "@context":["https://www.w3.org/ns/credentials/v2",
+                "https://europass.europa.eu/documentation/schema/context.jsonld"],
+    type:["VerifiableCredential","VerifiableDiploma"],
+    issuer:"did:web:stmuk.bayern.de",
+    validFrom:"2026-07-15T00:00:00Z",
+    credentialSubject:{ id:"did:key:z6Mk…", fullName: subject,
+      learningAchievement:{ title: edc.claims[0][1], eqfLevel: 4,
+        iscedField:"0011", awardingBody:"Freistaat Bayern",
+        learningOutcomes:[{ escoCode:"S4.1.0", label:"Wissenschaftlich fundiert argumentieren" }] } },
+    proof:{ type:"DataIntegrityProof", cryptosuite:"ecdsa-2019 (simuliert)" }
+  };
+  $("#edcJson").textContent = JSON.stringify(vc, null, 2);
+  $("#edcResult").style.display = "block";
+  renderWallet();
+}
+
+renderPersonas();
+if(!cur) $("#walletCard").style.display = "none";
+</script>
+</body>
+</html>
