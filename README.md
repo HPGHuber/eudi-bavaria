@@ -15,9 +15,11 @@ pipeline within the EU framework.
 | Path | Description |
 |---|---|
 | `app/index.html` | Self-contained interactive prototype (no build step, no network) |
+| `app/referendum/index.html` | Interactive referendum campaign prototype (BayernExit) |
 | `docs/architecture.md` | ARF v3.0.0-aligned architecture: roles, trust model, HLR mapping |
 | `docs/europass-mapping.md` | Bavarian qualifications → Europass Digital Credentials (EDC) |
 | `docs/roadmap.md` | Phased plan: Bavarian pilot → national rollout → EUROPASS |
+| `docs/referendum-blueprint.md` | Bavarian secession referendum: real constitutional law + fictional royal clause |
 
 ## Quick start
 
