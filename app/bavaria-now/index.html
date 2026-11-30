@@ -160,6 +160,7 @@
   </div>
   <nav class="topnav">
     <button data-r="start" class="active">Start</button>
+    <button data-r="dienste">Dienste</button>
     <button data-r="wallet">Wallet</button>
     <button data-r="referendum">Referendum</button>
     <button data-r="europass">EUROPASS</button>
@@ -170,6 +171,7 @@
 
 <nav class="bottomnav">
   <button data-r="start" class="active"><span class="ic">🏠</span>Start</button>
+  <button data-r="dienste"><span class="ic">🧰</span>Dienste</button>
   <button data-r="wallet"><span class="ic">📱</span>Wallet</button>
   <button data-r="referendum"><span class="ic">🗳️</span>Referendum</button>
   <button data-r="europass"><span class="ic">🎓</span>EUROPASS</button>
@@ -193,6 +195,8 @@
       <b>Volksentscheid</b><small>BayernExit — Stimmzettel &amp; Quoren-Tracker</small></div>
     <div class="tile" onclick="go('europass')"><span class="ic">🎓</span>
       <b>EUROPASS-Stelle</b><small>Bayerische Qualifikationen als EDC v5</small></div>
+    <div class="tile" onclick="go('dienste')"><span class="ic">🧰</span>
+      <b>Staats-Dienste</b><small id="tileSvc">31 Dienste · 20 Behörden · 1 App</small></div>
     <div class="tile" onclick="go('krone')"><span class="ic">👑</span>
       <b>König Hansi I.</b><small>Zeremonielles, widerrufliches Staatsoberhaupt (Fiktion)</small></div>
   </div>
@@ -203,6 +207,8 @@
       <div><div class="bignum" id="statSig">0</div><small class="muted">simulierte Unterschriften Volksbegehren<br>(Ziel: 950.000)</small></div>
       <div><div class="bignum" id="statCreds">0</div><small class="muted">Attestierungen in Wallet</small></div>
       <div><div class="bignum" id="statEdc">0</div><small class="muted">EUROPASS-EDC-Credentials</small></div>
+      <div><div class="bignum" id="statApps">0</div><small class="muted">Anträge über Dienste</small></div>
+      <div><div class="bignum" id="statPaid">0 €</div><small class="muted">simulierte Gebührenzahlungen</small></div>
       <div><div class="bignum" id="statDays">—</div><small class="muted">Tage bis ECI-UBI-Signaturstart<br>(4.1.2027, Schwesterprojekt)</small></div>
     </div>
   </div>
@@ -221,6 +227,37 @@
       <span class="step">EUROPASS (EDC v5)</span><span class="arrow">→</span>
       <span class="step">BAVARIA.now</span>
     </div>
+  </div>
+</section>
+
+<!-- ═══ DIENSTE (Dubai-Now-Stil) ═══ -->
+<section id="r-dienste" class="view">
+  <div class="card">
+    <h2>Alle Staatsdienste. Eine App.</h2>
+    <p class="muted" style="margin-bottom:12px">Anträge laufen über Ihre BAYERNPASS-Credentials —
+    Formulare sind vorausgefüllt, Gebühren werden simuliert bezahlt, Bescheide landen als
+    Dokument in der Wallet.</p>
+    <input id="svcSearch" type="search" placeholder="🔍 Dienst suchen … (z. B. Jagdschein, Kfz, Elterngeld)"
+      oninput="renderServices()" style="width:100%;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:.95rem;margin-bottom:12px">
+    <div id="svcCats" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+  <div class="card">
+    <h2 id="svcHeading">Alle Dienste</h2>
+    <div class="tiles" id="svcGrid" style="margin:0"></div>
+  </div>
+  <div class="card">
+    <h2>Meine Anträge</h2>
+    <div id="appsEmpty" class="muted">Noch keine Anträge. Einen Dienst wählen und mit dem BAYERNPASS einreichen.</div>
+    <table id="appsTable" style="display:none">
+      <thead><tr><th>Dienst</th><th>Behörde</th><th>Gebühr</th><th>Status</th><th></th></tr></thead>
+      <tbody id="appsBody"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Zahlungen</h2>
+    <p style="font-size:.94rem">Simuliertes Gebührenkonto: <b id="paidSum">0 €</b> in
+    <b id="paidCount">0</b> Vorgängen. (Produktiv-Ausblick: Anbindung an das
+    bayerische Bezahldienst-Konsortium und die EU-Number-Link-Regel.)</p>
   </div>
 </section>
 
@@ -386,6 +423,19 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<div class="overlay" id="sOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="sTitle">Dienst</h3>
+    <p class="muted" id="sMeta"></p>
+    <p class="muted" style="margin:10px 0 4px"><b>Vorausgefüllt aus dem BAYERNPASS:</b></p>
+    <div id="sRows"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button class="act ghost" onclick="closeSvc()">Abbrechen</button>
+      <button class="act" id="sGo" onclick="submitSvc()">Einreichen</button>
+    </div>
+  </div>
+</div>
+
 <footer>BAVARIA.now · Designstudie, kein offizielles Angebot des Freistaates Bayern ·
 Teil von <a href="https://github.com/HPGHuber/eudi-bavaria">HPGHuber/eudi-bavaria</a> ·
 Grundlage: ARF v3.0.0 · Regulation (EU) No 910/2014</footer>
@@ -393,7 +443,7 @@ Grundlage: ARF v3.0.0 · Regulation (EU) No 910/2014</footer>
 <script>
 /* ═══ state ═══ */
 const LS='bavaria.now.v1';
-let S = {persona:null, vote:null, edc:false, king:null, sigs:0};
+let S = {persona:null, vote:null, edc:false, king:null, sigs:0, apps:[], paid:0};
 try{ S = Object.assign(S, JSON.parse(localStorage.getItem(LS)||'{}')); }catch(e){}
 const save=()=>localStorage.setItem(LS, JSON.stringify(S));
 const $=s=>document.querySelector(s);
@@ -551,6 +601,124 @@ function issueEuropass(){
 /* ═══ krone ═══ */
 function elect(k){S.king=k;save();$("#electResult").innerHTML=`👑 <b>Gewählt: ${k}</b> — Amtszeit: 10 Jahre, jederzeit widerruflich. Lang lebe (max. 10 Jahre) der König!`;}
 
+/* ═══ DIENSTE (Dubai-Now-Stil) ═══ */
+const CATS=[
+  {id:"all",name:"Alle",ic:"☰"},{id:"mobil",name:"Mobilität",ic:"🚗"},{id:"wohn",name:"Wohnen",ic:"🏠"},
+  {id:"gesund",name:"Gesundheit",ic:"❤️"},{id:"familie",name:"Familie",ic:"👨‍👩‍👧"},{id:"bildung",name:"Bildung",ic:"🎓"},
+  {id:"wirtschaft",name:"Wirtschaft",ic:"🏢"},{id:"natur",name:"Natur & Freizeit",ic:"🌲"},
+  {id:"justiz",name:"Justiz & Verwaltung",ic:"⚖️"},{id:"zahlen",name:"Bezahlen",ic:"💳"}];
+const SVC=[
+  ["fs-renew","mobil","Fahrerlaubnis verlängern","KVR / Landratsämter",25,15,"dl",null],
+  ["kfz","mobil","Kfz-Zulassung","Landratsämter",30,3,"dl",null],
+  ["parken","mobil","Bewohner-Parkausweis","Stadtverwaltung",20,5,"pid",null],
+  ["dticket","mobil","Deutschlandticket digital","BEG (Bayern)",58,0,null,null],
+  ["melde","wohn","Meldebescheinigung","Einwohnermeldeamt",8,0,"pid",null],
+  ["umzug","wohn","Wohnsitz anmelden","Einwohnermeldeamt",0,0,"pid",null],
+  ["bau","wohn","Bauantrag einreichen","Landbauamt",150,90,"pid",null],
+  ["wohngeld","wohn","Wohngeld-Antrag","ZBFS",0,30,"pid",null],
+  ["impf","gesund","Impfnachweis digitalisieren","LGL",0,0,"pid",null],
+  ["erez","gesund","e-Rezept einlösen","KVB / gematik",0,0,"pid",null],
+  ["sba","gesund","Schwerbehindertenausweis","ZBFS",0,45,"pid",null],
+  ["arzt","gesund","Kassenarzt-Termin","KVB",0,0,null,null],
+  ["fpass","familie","Bayerischer Familienpass","ZBFS",0,21,"pid","fam"],
+  ["elterngeld","familie","Elterngeld","ZBFS",0,30,"pid",null],
+  ["kita","familie","Kita-Platz","Stadt / Jugendamt",0,60,"pid",null],
+  ["eak","familie","Ehrenamtskarte","LGL",0,14,"pid","eak"],
+  ["schule","bildung","Schulanmeldung","Staatliche Schulberatung",0,0,"pid",null],
+  ["eabi","bildung","Europass-Abitur","StMUK",0,0,"pid","edc"],
+  ["bafoeg","bildung","BAföG","Bundesverwaltungsamt",0,60,"pid",null],
+  ["studium","bildung","Studienplatz","hochschulstart",0,0,"edc",null],
+  ["gewerbe","wirtschaft","Gewerbeanmeldung","Gewerbeamt",60,0,"pid",null],
+  ["foerder","wirtschaft","Digitalisierungsförderung","StMWi",0,45,"pid",null],
+  ["meister","wirtschaft","Meisterprüfung anmelden","HWK",400,0,"pid",null],
+  ["jagd","natur","Jagdschein","Untere Jagdbehörde",130,30,"pid","jagd"],
+  ["fischer","natur","Fischereischein","Regierung v. Oberbayern",50,21,"pid",null],
+  ["schloesser","natur","Königsschlösser-Jahreskarte","Bayer. Schlösserverwaltung",45,0,null,null],
+  ["qes","justiz","Bescheid mit QES signieren","BayernPortal",0,0,"pid",null],
+  ["grundbuch","justiz","Grundbuchauszug","Grundbuchamt",15,7,"pid",null],
+  ["fz","justiz","Führungszeugnis","Landratsamt",13,14,"pid",null],
+  ["bussgeld","zahlen","Bußgeld zahlen","KVR",35,0,null,null],
+  ["hund","zahlen","Hundesteuer","Stadtverwaltung",96,0,"pid",null]
+];
+let catSel="all";
+const state={eingereicht:false,genehmigt:true};
+function renderCats(){
+  $("#svcCats").innerHTML=CATS.map(c=>
+    `<span class="pill" style="cursor:pointer;${catSel===c.id?'outline:2px solid var(--blue)':''}"
+      onclick="catSel='${c.id}';renderCats();renderServices()">${c.ic} ${c.name}</span>`).join("");
+}
+function renderServices(){
+  const q=(($("#svcSearch").value)||"").toLowerCase();
+  const list=SVC.filter(s=>(catSel==="all"||s[1]===catSel)&&
+    (s[2].toLowerCase().includes(q)||s[3].toLowerCase().includes(q)));
+  $("#svcHeading").textContent=q?`${list.length} Treffer für „${q}“`:(catSel==="all"?"Alle Dienste":CATS.find(c=>c.id===catSel).name);
+  $("#svcGrid").innerHTML=list.map(s=>
+    `<div class="tile" onclick="openSvc('${s[0]}')"><span class="ic">${CATS.find(c=>c.id===s[1]).ic}</span>
+     <b>${s[2]}</b><small>${s[3]} · ${s[4]?(s[4]+" €"):"kostenlos"} · ${s[5]===0?"sofort":s[5]+" Werktage"}</small></div>`).join("")
+    ||'<p class="muted">Kein Dienst gefunden.</p>';
+}
+let curSvc=null;
+function openSvc(id){
+  if(!S.persona){toast("Bitte zuerst eine Wallet-Persona einrichten");go("wallet");return;}
+  const s=SVC.find(x=>x[0]===id),p=P[S.persona];
+  curSvc={id:s[0],name:s[2],office:s[3],fee:s[4],days:s[5],cred:s[6],out:s[7]};
+  const cred=s[6]?p.creds.find(c=>c.id===s[6]):null;
+  const rows=(cred?cred.claims:[["person","—",0]]).slice(0,4).map(([k,v])=>
+    `<div class="sdrow"><span><b>${k}</b>: ${v}</span><span class="tag">aus BAYERNPASS</span></div>`).join("");
+  $("#sTitle").textContent=s[2];
+  $("#sMeta").innerHTML=`<b>${s[3]}</b> · Gebühr: <b>${s[4]?(s[4]+" €"):"kostenlos"}</b> · Bearbeitung: ${s[5]===0?"sofort":s[5]+" Werktage"}`;
+  $("#sRows").innerHTML=rows+(s[7]?`<p class="muted" style="margin-top:8px">🎁 Ergebnis: neue Attestierung in der Wallet (<code>${s[7]}</code>).</p>`:"");
+  $("#sGo").textContent=s[4]?`Bezahlen (${s[4]} €) & einreichen`:"Einreichen";
+  $("#sOverlay").classList.add("show");
+}
+function closeSvc(){$("#sOverlay").classList.remove("show");}
+function submitSvc(){
+  const s=curSvc,p=P[S.persona];
+  if(s.cred&&!p.creds.find(c=>c.id===s.cred)){
+    toast("⚠️ Erforderliches Credential fehlt in der Wallet — zuerst ausstellen");closeSvc();go("wallet");return;
+  }
+  S.apps=S.apps||[];S.paid=(S.paid||0)+s.fee;
+  S.apps.push({id:s.id+":"+Date.now(),name:s.name,office:s.office,fee:s.fee,days:s.days,status:"eingereicht",out:s.out});
+  save();closeSvc();paintApps();updateChips();
+  toast("✅ Antrag eingereicht"+(s.fee?" · "+s.fee+" € bezahlt":""));
+}
+function advanceApp(idx){
+  const a=S.apps[idx];
+  if(a.status!=="genehmigt"){
+    a.days=Math.max(0,a.days-15);
+    if(a.days===0){
+      a.status="genehmigt";
+      if(a.out&&!P[S.persona].creds.find(c=>c.id===a.out)){
+        const meta={fam:["c-fam","👨‍👩‍👧","Bayerischer Familienpass","ZBFS","EAA · de.bayern.familienpass.1",
+          [["children_count","1",1],["valid_until","2027-08-31",1]]],
+          eak:["c-eak","🤝","Bayerische Ehrenamtskarte","LGL","EAA · de.bayern.eak.1",
+          [["card_number","EAK-2026-"+Math.floor(Math.random()*90000),0],["tier","Standard",1],["valid_until","2028-12-31",0]]],
+          jagd:["c-jagd","🦌","Jagdschein","Untere Jagdbehörde","EAA · de.bayern.jagdschein.1",
+          [["valid_until","2029-03-31",1],["districts","Landshut",1]]],
+          edc:["c-edc","🎓","Europass Diploma — Abitur","StMUK","W3C VC 2.0 · EDC v5",
+          [["qualification_title","Allgemeine Hochschulreife",1],["eqf_level","4",1]]]}[a.out];
+        P[S.persona].creds.push({id:a.out,cls:meta[0],icon:meta[1],name:meta[2],issuer:meta[3],fmt:meta[4],claims:meta[5]});
+        renderWallet();toast("🎁 Attestierung ausgestellt: "+meta[2]);
+      } else toast("✅ Antrag genehmigt — Bescheid in der Wallet");
+      if(S.persona){const pid=P[S.persona].creds.find(c=>c.id==="pid");
+        pid.claims.push(["bescheid_"+a.name.toLowerCase().replace(/[^a-z]/g,"").slice(0,10),"genehmigt",0]);}
+    } else toast("⏳ Werktage simuliert — noch "+a.days);
+    save();paintApps();updateChips();
+  }
+}
+function paintApps(){
+  S.apps=S.apps||[];
+  $("#appsEmpty").style.display=S.apps.length?"none":"block";
+  $("#appsTable").style.display=S.apps.length?"table":"none";
+  $("#appsBody").innerHTML=S.apps.map((a,i)=>
+    `<tr><td>${a.name}</td><td>${a.office}</td><td>${a.fee?(a.fee+" €"):"—"}</td>
+     <td>${a.status==="genehmigt"?'<span class="ok">✔ genehmigt</span>':"in Bearbeitung ("+a.days+" WT)"}</td>
+     <td>${a.status==="genehmigt"?"":`<button class="act ghost" style="padding:5px 10px" onclick="advanceApp(${i})">Werktage simulieren</button>`}</td></tr>`).join("");
+  $("#paidSum").textContent=(S.paid||0)+" €";$("#paidCount").textContent=(S.apps||[]).length;
+  $("#statApps").textContent=(S.apps||[]).length;
+  $("#statPaid").textContent=(S.paid||0)+" €";
+}
+
 /* ═══ misc ═══ */
 function wipe(){localStorage.removeItem(LS);location.reload();}
 function updateChips(){
@@ -564,6 +732,7 @@ function updateChips(){
   if(S.persona)$("#tileWallet").textContent=P[S.persona].name+" — "+P[S.persona].creds.length+" Attestierungen aktiv";
 }
 
+renderCats();renderServices();paintApps();
 renderPersonas();paintVote();paintSigs();updateChips();
 if(S.king)$("#electResult").innerHTML=`👑 <b>Amtierend: ${S.king}</b> — gewählt, jederzeit widerruflich.`;
 if(S.persona)renderWallet();
