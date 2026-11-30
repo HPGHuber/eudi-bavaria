@@ -30,6 +30,7 @@ Open `app/bavaria-now/index.html` in any modern browser — no server, no build,
 no network. All state stays in your browser's localStorage.
 
 - **Start** — live dashboard: wallet status, signature counter, days to the ECI-UBI collection start
+- **Dienste** — the government-services hub (Dubai-Now-style): 31 services from ~20 Bavarian entities, one-click applications prefilled from wallet credentials, simulated fee payments, application tracking with processing simulation
 - **Wallet** — BAYERNPASS: 3 personas, Bavarian attestations, selective disclosure, zero-knowledge age check
 - **Referendum** — BayernExit ballot with persisted vote, quorum tracker, campaign simulation
 - **EUROPASS** — issue a Europass Digital Credential (EDC v5) into the wallet
