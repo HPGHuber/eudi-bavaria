@@ -14,14 +14,32 @@ pipeline within the EU framework.
 
 | Path | Description |
 |---|---|
-| `app/index.html` | Self-contained interactive prototype (no build step, no network) |
+| `app/index.html` | BAYERNPASS wallet prototype (original, no build step, no network) |
+| `app/bavaria-now/index.html` | **BAVARIA.now** — unified running app: wallet + Dienste hub + referendum + EUROPASS + crown |
+| `app/europe-now/index.html` | **EUROPE.now** — UAE-Pass-style EU super-app: one ID (EUDI Wallet PID), SSO to portals in all member states, QES signing, document vault, pan-EU services catalogue |
 | `docs/architecture.md` | ARF v3.0.0-aligned architecture: roles, trust model, HLR mapping |
 | `docs/europass-mapping.md` | Bavarian qualifications → Europass Digital Credentials (EDC) |
+| `docs/europe-pass.md` | UAE PASS → EUROPE.now feature mapping and federated architecture |
 | `docs/roadmap.md` | Phased plan: Bavarian pilot → national rollout → EUROPASS |
+| `docs/referendum-blueprint.md` | Bavarian secession referendum: real constitutional law + fictional royal clause |
 
 ## Quick start
 
-Open `app/index.html` in any modern browser. No server, no dependencies.
+### BAVARIA.now (the running app)
+
+Open `app/bavaria-now/index.html` in any modern browser — no server, no build,
+no network. All state stays in your browser's localStorage.
+
+- **Start** — live dashboard: wallet status, signature counter, days to the ECI-UBI collection start
+- **Dienste** — the government-services hub (Dubai-Now-style): 31 services from ~20 Bavarian entities, one-click applications prefilled from wallet credentials, simulated fee payments, application tracking with processing simulation
+- **Wallet** — BAYERNPASS: 3 personas, Bavarian attestations, selective disclosure, zero-knowledge age check
+- **Referendum** — BayernExit ballot with persisted vote, quorum tracker, campaign simulation
+- **EUROPASS** — issue a Europass Digital Credential (EDC v5) into the wallet
+- **Krone** — King Hansi I. (fictional), decadal revocable monarchy election
+- **Recht** — honest legal FAQ + local-data wipe
+
+Optional: host it anywhere static (GitHub Pages: *Settings → Pages → deploy from
+branch*) and it becomes an installable home-screen app on phones.
 
 - Pick one of three personas
 - Receive Bavarian attestations (PID, Fahrerlaubnis, Ehrenamtskarte, Familienpass, Jagdschein)

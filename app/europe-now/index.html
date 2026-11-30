@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#003399">
+<title>EUROPE.now — One ID. All of Europe. The last app.</title>
+<style>
+  :root{
+    --eu:#003399; --eu-dark:#00246e; --eu-light:#e8eeff; --gold:#ffcc00;
+    --ink:#152038; --paper:#f4f7fc; --line:#d4ddf0; --ok:#1c7c3c; --bad:#b91c1c;
+    --radius:16px; --shadow:0 3px 14px rgba(0,51,153,.13);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;padding-bottom:72px}
+  @media(min-width:900px){body{padding-bottom:0}}
+
+  header{
+    background:
+      radial-gradient(circle at 82% -30%, rgba(255,204,0,.20), transparent 55%),
+      linear-gradient(120deg,var(--eu-dark),var(--eu));
+    color:#fff;padding:18px 22px 14px;position:sticky;top:0;z-index:40;box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:12px}
+  /* EU flag: 12 gold stars in a circle */
+  .flag{width:46px;height:46px;border-radius:50%;background:var(--eu);border:2px solid rgba(255,255,255,.65);
+        position:relative;flex:none;box-shadow:var(--shadow)}
+  .flag span{position:absolute;left:50%;top:50%;font-size:.62rem;color:var(--gold);line-height:1;
+             transform:rotate(var(--a)) translateY(-17px) rotate(calc(-1*var(--a))) translate(-50%,-50%)}
+  h1{font-size:1.35rem}
+  h1 .now{color:var(--gold)}
+  .tagline{font-size:.78rem;opacity:.92}
+  .statchips{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.32);border-radius:999px;
+        padding:4px 12px;font-size:.72rem;font-weight:600;white-space:nowrap}
+
+  .topnav{display:none;gap:4px;margin-top:14px}
+  .topnav button{background:transparent;border:none;color:#ccd9f2;padding:10px 15px;font-size:.92rem;
+    cursor:pointer;border-radius:10px 10px 0 0;font-weight:600}
+  .topnav button:hover{background:rgba(255,255,255,.10);color:#fff}
+  .topnav button.active{background:var(--paper);color:var(--eu-dark)}
+  @media(min-width:900px){.topnav{display:flex}}
+  .bottomnav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);z-index:40;padding-bottom:env(safe-area-inset-bottom)}
+  .bottomnav button{flex:1;background:none;border:none;padding:9px 1px 7px;font-size:.64rem;color:#5b6b85;cursor:pointer;font-weight:600}
+  .bottomnav button .ic{display:block;font-size:1.3rem;margin-bottom:2px}
+  .bottomnav button.active{color:var(--eu)}
+  @media(min-width:900px){.bottomnav{display:none}}
+
+  main{max-width:1020px;margin:0 auto;padding:22px 16px 40px}
+  .view{display:none}.view.active{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+  h2{font-size:1.08rem;color:var(--eu-dark);margin-bottom:10px}
+  h3{font-size:.98rem;color:var(--eu-dark);margin:14px 0 6px}
+  .muted{color:#5b6b85;font-size:.86rem}
+  .warn{background:#fff7ed;border:1.5px solid #fdba74;border-radius:var(--radius);padding:13px 17px;margin-bottom:16px;font-size:.87rem}
+  .pill{display:inline-block;background:var(--eu-light);color:var(--eu-dark);border-radius:999px;padding:3px 11px;font-size:.73rem;font-weight:600;margin:2px 6px 2px 0}
+  a{color:var(--eu-dark)}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+  .tile:hover{border-color:var(--eu);transform:translateY(-2px)}
+  .tile .ic{font-size:1.7rem}.tile b{display:block;margin-top:6px}.tile small{color:#5b6b85}
+  .bignum{font-size:1.6rem;font-weight:800;color:var(--eu-dark)}
+
+  .pillbig{display:inline-flex;align-items:center;gap:8px;background:var(--eu-light);border:1.5px solid var(--line);
+    border-radius:12px;padding:10px 14px;font-size:.9rem;cursor:pointer;transition:.15s;font-weight:600}
+  .pillbig:hover{border-color:var(--eu)}
+  .pillbig.on{border-color:var(--ok);background:#ecfdf3}
+
+  .creds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .cred{border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+  .cred-head{padding:11px 15px;display:flex;align-items:center;gap:10px;color:#fff;font-weight:700}
+  .cred-head small{display:block;font-weight:400;opacity:.9}
+  .cred-body{padding:13px 15px}
+  .cred-body dl{font-size:.84rem;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
+  .cred-body dt{color:#5b6b85}.cred-body dd{text-align:right;font-weight:600}
+  .c-pid{background:linear-gradient(120deg,#00246e,#003399)}
+  .c-ehic{background:linear-gradient(120deg,#0e7490,#06b6d4)}
+  .c-dl{background:linear-gradient(120deg,#155e75,#0e7490)}
+  .c-edc{background:linear-gradient(120deg,#1d4ed8,#d9a441)}
+  .c-doc{background:linear-gradient(120deg,#475569,#64748b)}
+  button.act{background:var(--eu);color:#fff;border:none;padding:9px 15px;border-radius:9px;cursor:pointer;font-size:.85rem;font-weight:600}
+  button.act:hover{background:var(--eu-dark)}
+  button.act.ghost{background:#fff;color:var(--eu-dark);border:1.5px solid var(--eu)}
+
+  table{width:100%;border-collapse:collapse;font-size:.86rem}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--eu-light);color:var(--eu-dark)}
+  .checks div{padding:5px 0;font-size:.88rem}
+  .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+  pre.json{background:#0b1733;color:#cfe0f7;border-radius:10px;padding:13px;font-size:.74rem;overflow:auto;max-height:300px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .flow .step{background:var(--eu-light);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:.8rem}
+  .flow .arrow{color:var(--eu);font-weight:800}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,20,60,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:var(--radius);max-width:540px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+  .modal h3{margin-top:0}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;
+    padding:10px 20px;font-size:.85rem;z-index:70;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+  @media(min-width:900px){.toast{bottom:24px}}
+  .toast.show{opacity:1}
+  details{border:1px solid var(--line);border-radius:10px;padding:11px 15px;margin-bottom:9px;background:#fff}
+  summary{cursor:pointer;font-weight:600;color:var(--eu-dark);font-size:.94rem}
+  details p{margin-top:7px;font-size:.9rem}
+  footer{text-align:center;color:#5b6b85;font-size:.78rem;padding:20px 16px 8px}
+  @media(min-width:900px){footer{padding-bottom:30px}}
+  input[type=search],input[type=text]{width:100%;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:.95rem;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="flag" id="euFlag" aria-hidden="true"></div>
+    <div>
+      <h1>EUROPE<span class="now">.now</span></h1>
+      <div class="tagline">One ID. All of Europe. The last app you'll need for your state.</div>
+    </div>
+    <div class="statchips">
+      <span class="chip" id="chipId">🪪 ID: not set up</span>
+      <span class="chip" id="chipSign">✍️ QES: available</span>
+    </div>
+  </div>
+  <nav class="topnav">
+    <button data-r="start" class="active">Start</button>
+    <button data-r="id">ID &amp; Sign-in</button>
+    <button data-r="vault">Vault</button>
+    <button data-r="sign">Sign</button>
+    <button data-r="services">Services</button>
+    <button data-r="law">Law &amp; FAQ</button>
+  </nav>
+</header>
+
+<nav class="bottomnav">
+  <button data-r="start" class="active"><span class="ic">🏠</span>Start</button>
+  <button data-r="id"><span class="ic">🪪</span>ID</button>
+  <button data-r="vault"><span class="ic">🗃️</span>Vault</button>
+  <button data-r="sign"><span class="ic">✍️</span>Sign</button>
+  <button data-r="services"><span class="ic">🧰</span>Services</button>
+  <button data-r="law"><span class="ic">⚖️</span>Law</button>
+</nav>
+
+<main>
+
+<!-- ═══ START ═══ -->
+<section id="r-start" class="view active">
+  <div class="warn"><b>Design study.</b> EUROPE.now is a working prototype of the
+  European equivalent of <a href="https://uaepass.ae/">UAE PASS</a>: the EUDI Wallet
+  (eIDAS 2, ARF v3.0.0) as one identity + service layer for all of Europe.
+  Everything runs locally; nothing is transmitted.</div>
+
+  <div class="card">
+    <h2>Three pillars — UAE PASS translated into European law</h2>
+    <div class="tiles" style="margin:6px 0 0">
+      <div class="tile" onclick="go('id')"><span class="ic">🪪</span>
+        <b>One identity</b><small>UAE: Emirates ID SSO → EU: EUDI Wallet PID (EU Login federation) — sign in to <i>every</i> member state's services</small></div>
+      <div class="tile" onclick="go('sign')"><span class="ic">✍️</span>
+        <b>Sign with legal force</b><small>UAE: Decree-Law 46/2021 → EU: eIDAS Art. 25 — a Qualified E-Signature carries the same weight EU-wide</small></div>
+      <div class="tile" onclick="go('vault')"><span class="ic">🗃️</span>
+        <b>Digital vault</b><small>UAE: document vault → EU: wallet attestations + requested official documents (EHIC, diploma, register extract)</small></div>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile" onclick="go('services')"><span class="ic">🧰</span>
+      <b>27 states, one catalogue</b><small>EU-level + national services — BAVARIA.now included as a member-state instance</small></div>
+    <div class="tile" onclick="go('law')"><span class="ic">⚖️</span>
+      <b>Why this is legal</b><small>eIDAS 2 / Regulation (EU) 910/2014 · ARF v3.0.0</small></div>
+  </div>
+
+  <div class="card">
+    <h2>Live status</h2>
+    <div style="display:flex;gap:28px;flex-wrap:wrap;text-align:center">
+      <div><div class="bignum">27</div><small class="muted">member states federated<br>via EU Login + EUDI Wallet</small></div>
+      <div><div class="bignum" id="statSvc">0</div><small class="muted">services in catalogue</small></div>
+      <div><div class="bignum" id="statVault">0</div><small class="muted">items in your vault</small></div>
+      <div><div class="bignum" id="statSigned">0</div><small class="muted">QES-signed documents</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ID ═══ -->
+<section id="r-id" class="view">
+  <div class="card">
+    <h2>Your European ID — the EUDI Wallet PID</h2>
+    <div class="creds" id="idCard"></div>
+    <h3>Single sign-on across Europe</h3>
+    <p class="muted">Like UAE PASS's SSO — but federated: each portal is its own
+    Relying Party; your wallet answers with OpenID4VP / SIOPv2, releasing only the
+    attributes each portal legally needs.</p>
+    <br>
+    <div id="ssoList" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+  </div>
+</section>
+
+<!-- ═══ VAULT ═══ -->
+<section id="r-vault" class="view">
+  <div class="card">
+    <h2>Digital vault — request official documents</h2>
+    <p class="muted">UAE PASS lets you request digital versions of official documents.
+    Here: request them from any member state's registry — delivered as wallet
+    attestations / signed documents.</p><br>
+    <div id="reqList" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+  </div>
+  <div class="card">
+    <h2>Vault contents</h2>
+    <div id="vaultEmpty" class="muted">Empty. Request a document above.</div>
+    <div class="creds" id="vaultGrid" style="display:none"></div>
+  </div>
+</section>
+
+<!-- ═══ SIGN ═══ -->
+<section id="r-sign" class="view">
+  <div class="card">
+    <h2>Qualified E-Signature (QES)</h2>
+    <p class="muted">Under eIDAS Art. 25, a QES has the legal effect of a handwritten
+    signature — in <b>all 27 member states</b> (UAE's equivalent: Federal Decree-Law
+    No. 46 of 2021). Sign a document with your wallet's WSCD key.</p><br>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="pillbig" onclick="signDoc('Mietvertrag Berlin')">📄 Mietvertrag (Berlin)</div>
+      <div class="pillbig" onclick="signDoc('Arbeitsvertrag Rom')">📄 Arbeitsvertrag (Rom)</div>
+      <div class="pillbig" onclick="signDoc('ECI statement of support')">🗳️ ECI statement of support</div>
+      <div class="pillbig" onclick="signDoc('Erasmus+ Learning Agreement')">🎓 Erasmus+ Learning Agreement</div>
+      <div class="pillbig" onclick="signDoc('custom')">📝 Custom document</div>
+    </div>
+    <div id="signOut" style="display:none;margin-top:16px">
+      <div class="checks" id="signChecks"></div>
+      <pre class="json" id="signJson"></pre>
+      <p style="margin-top:10px"><button class="act ghost" onclick="verifyDoc()">🔍 Verify signature</button></p>
+      <p id="verifyOut" style="margin-top:8px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="r-services" class="view">
+  <div class="card">
+    <h2>All services. All of Europe. One app.</h2>
+    <input id="svcQ" type="search" placeholder="🔍 Search services or portals …"
+      oninput="renderSvc()">
+    <div id="countryChips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+  <div class="card">
+    <h2 id="svcHead">All countries</h2>
+    <div class="tiles" id="svcGrid" style="margin:0"></div>
+  </div>
+</section>
+
+<!-- ═══ LAW ═══ -->
+<section id="r-law" class="view">
+  <div class="card">
+    <h2>Law &amp; FAQ — why the EU version is real</h2>
+    <details><summary>Does this already exist legally?</summary>
+      <p><b>Yes.</b> Unlike the UAE's top-down launch, the EU version is mandated by
+      <b>Regulation (EU) 910/2014 as amended (eIDAS 2)</b>: every member state must
+      offer every citizen a wallet by December 2026. The technical baseline is the
+      <a href="https://eudi.dev/3.0.0/">ARF v3.0.0</a>. EUROPE.now is the apps-on-top layer.</p></details>
+    <details><summary>How does SSO work across 27 federations?</summary>
+      <p>Each state runs its own wallet ecosystem and trust list (ETSI TS 119 612 +
+      LoTEs). Cross-border trust comes from the EU-level list of trusted lists
+      (eIDAS Art. 22). A French portal accepts a German PID because both chains
+      anchor in the same EU trusted list.</p></details>
+    <details><summary>Is the QES really equal to a handwritten signature?</summary>
+      <p>Yes — eIDAS Art. 25(2): a qualified electronic signature carries the
+      equivalent legal effect of a handwritten signature, and cannot be denied
+      legal effect solely because it is electronic. Valid in all member states.</p></details>
+    <details><summary>What about privacy — is this a surveillance app?</summary>
+      <p>No. eIDAS 2 Art. 5a enforces user control: selective disclosure,
+      zero-knowledge age predicates, no tracking by design; presentation logs stay
+      on the user's device (ARF Topic H). The app itself keeps all state in your
+      browser — there is no server.</p></details>
+    <details><summary>Data in this prototype</summary>
+      <p>Everything stays in localStorage. Wipe:</p>
+      <p style="margin-top:8px"><button class="act ghost" onclick="wipe()">🗑️ Delete all local data</button></p></details>
+  </div>
+</section>
+
+</main>
+
+<!-- SSO modal -->
+<div class="overlay" id="ssoOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="ssoTitle">Sign in</h3>
+    <p class="muted" id="ssoMeta"></p>
+    <div class="flow" id="ssoFlow" style="display:none">
+      <span class="step">Portal (RP)</span><span class="arrow">→</span>
+      <span class="step">OpenID4VP / SIOPv2 redirect</span><span class="arrow">→</span>
+      <span class="step">EUDI Wallet</span><span class="arrow">→</span>
+      <span class="step">Selective disclosure</span><span class="arrow">→</span>
+      <span class="step">Session ✓</span>
+    </div>
+    <div id="ssoRows"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button class="act ghost" onclick="closeSSO()">Cancel</button>
+      <button class="act" id="ssoGo" onclick="confirmSSO()">Approve release</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<footer>EUROPE.now · design study · companion apps: <a href="../bavaria-now/index.html">BAVARIA.now</a> ·
+<a href="../index.html">BAYERNPASS</a> · basis: <a href="https://eudi.dev/3.0.0/">ARF v3.0.0</a> · Regulation (EU) No 910/2014</footer>
+
+<script>
+/* ═══ state ═══ */
+const LS='europe.now.v1';
+let S={id:false, sso:{}, vault:[], signed:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'));}catch(e){}
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);};
+
+/* ═══ routing ═══ */
+function go(r){
+  document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('active',b.dataset.r===r));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='r-'+r));
+  if(location.hash!=='#'+r)location.hash=r;
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>go(b.dataset.r));
+window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&$('#r-'+r))go(r);});
+const h0=location.hash.slice(1); if(h0&&$('#r-'+h0))go(h0);
+
+/* ═══ EU flag (12 stars) ═══ */
+$('#euFlag').innerHTML=Array.from({length:12},(_,i)=>
+  `<span style="--a:${i*30}deg">★</span>`).join('');
+
+/* ═══ PID ═══ */
+const PID=[
+  ["family_name","Yılmaz",1],["given_name","Leyla",1],["birth_date","2004-03-12",1],
+  ["nationality","DE (residence: Nürnberg, Bayern)",0],["over_18","ZK-predicate ✔",0],
+  ["residence_permit","permanent — EU-wide valid",0]];
+function renderId(){
+  $("#idCard").innerHTML=
+    `<div class="cred"><div class="cred-head c-pid"><span style="font-size:1.4rem">🪪</span>
+     <div>EUDI Wallet PID<small>EU Login federation · SD-JWT VC · eu.europa.ec.eudi.pid.1</small></div></div>
+     <div class="cred-body"><dl>${PID.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+     <p class="muted" style="margin-top:9px">Verified 2026-11 · Issuer: DE (Bund) · cross-border via EU trusted list</p></div>
+     <div class="cred-actions" style="padding:0 15px 13px">
+       <button class="act" onclick="go('vault')">Open vault</button>
+       <button class="act ghost" onclick="go('sign')">Sign a document</button></div></div>`;
+}
+
+/* ═══ SSO ═══ */
+const PORTALS=[
+  ["🇪🇺","European Commission — Funding & Tenders","EU",["given_name","family_name"]],
+  ["🇪🇺","Your Europe — citizen portal","EU",["given_name","family_name"]],
+  ["🇪🇺","European Citizens' Initiative — sign","EU",["given_name","family_name","nationality"]],
+  ["🇩🇪","BAVARIA.now (BayernPortal)","DE",["given_name","family_name","residence_address"]],
+  ["🇫🇷","France Identité — impots.gouv","FR",["given_name","family_name"]],
+  ["🇮🇹","SPID / CIE — INPS","IT",["given_name","family_name","birth_date"]],
+  ["🇪🇸","Cl@ve — Seguridad Social","ES",["given_name","family_name"]],
+  ["🇳🇱","DigiD — Belastingdienst","NL",["given_name","family_name"]],
+  ["🇵🇱","mObywatel — ZUS","PL",["given_name","family_name"]],
+  ["🇪🇪","e-Estonia — eesti.ee","EE",["given_name","family_name"]],
+  ["🇩🇰","MitID — borger.dk","DK",["given_name","family_name"]],
+  ["🇵🇹","Autenticação.gov","PT",["given_name","family_name"]]];
+function renderSSO(){
+  $("#ssoList").innerHTML=PORTALS.map(([f,n],i)=>
+    `<span class="pillbig ${S.sso[i]?'on':''}" onclick="openSSO(${i})">${f} ${n} ${S.sso[i]?'✓':''}</span>`).join("");
+}
+let curSSO=null;
+function openSSO(i){
+  const [,n,jur,asks]=PORTALS[i];
+  curSSO={i,n,jur,asks};
+  $("#ssoTitle").textContent="Sign in: "+n;
+  $("#ssoMeta").textContent="Jurisdiction: "+jur+" · The portal requests these attributes via OpenID4VP:";
+  $("#ssoFlow").style.display="flex";
+  $("#ssoRows").innerHTML=asks.map(a=>`<div class="sdrow"><span><b>${a}</b></span>
+    <span class="tag">${a==='over_18'?'zero-knowledge':'from PID'}</span></div>`).join("");
+  $("#ssoOverlay").classList.add("show");
+}
+function confirmSSO(){
+  S.sso[curSSO.i]=true;save();renderSSO();closeSSO();
+  toast("✓ Signed in to "+curSSO.n+" — session created from wallet");
+}
+function closeSSO(){$("#ssoOverlay").classList.remove("show");}
+
+/* ═══ VAULT ═══ */
+const REQUESTS=[
+  ["ehic","💊 European Health Insurance Card (EHIC)","KV Bayern (DE) → EU-portable","c-ehic",
+   [["ehic_id","DE-EHIC-882311",1],["valid_until","2027-12-31",1],["coverage","all 27 states",0]]],
+  ["abi","🎓 Bavarian Abitur (EDC v5)","StMUK (DE)","c-edc",
+   [["qualification","Allgemeine Hochschulreife",1],["eqf","4",1],["elm","ISCO/ELM annotated",0]]],
+  ["straf","📋 Criminal record extract","Bundesamt für Justiz (DE) — EU-valid","c-doc",
+   [["type","Führungszeugnis (EU format)",1],["issued","2026-11",0]]],
+  ["dl","🚗 Driving licence (mDL)","KVR München (DE) — EU-portable per 2006/126/EC","c-dl",
+   [["categories","B, BE, AM",1],["valid_until","2032-08-01",0]]]];
+function renderVault(){
+  $("#reqList").innerHTML=REQUESTS.map(([id,n],i)=>S.vault.includes(id)?'':
+    `<span class="pillbig" onclick="reqDoc(${i})">${n}</span>`).join("")
+    ||'<span class="muted">All available documents requested.</span>';
+  const items=REQUESTS.filter(([id])=>S.vault.includes(id));
+  $("#vaultEmpty").style.display=items.length?"none":"block";
+  $("#vaultGrid").style.display=items.length?"grid":"none";
+  $("#vaultGrid").innerHTML=items.map(([id,n,off,cls,claims])=>
+    `<div class="cred"><div class="cred-head ${cls}"><div>${n}<small>${off}</small></div></div>
+     <div class="cred-body"><dl>${claims.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div></div>`).join("");
+  $("#statVault").textContent=items.length;
+}
+function reqDoc(i){
+  const [id,n,off,cls,claims]=REQUESTS[i];
+  S.vault.push(id);save();renderVault();
+  toast("📥 "+n.replace(/^[^\s]+\s/,"")+" added to vault — issued via OpenID4VCI from "+off);
+}
+
+/* ═══ SIGN ═══ */
+let curSign=null;
+function signDoc(name){
+  if(name==='custom'){name=prompt("Document name:","Bilaterales Abkommen");if(!name)return;}
+  curSign={name,ts:new Date().toISOString()};
+  $("#signOut").style.display="block";
+  $("#signChecks").innerHTML=
+    `<div><span class="ok">✔</span> WSCD-held key (wallet secure element, simulated)</div>
+     <div><span class="ok">✔</span> Qualified certificate from DE trust chain (ETSI EN 319 411)</div>
+     <div><span class="ok">✔</span> PAdES-B-LT signature format</div>
+     <div><span class="ok">✔</span> Legal effect: eIDAS Art. 25(2) — equal to handwritten signature in all 27 member states</div>`;
+  $("#signJson").textContent=JSON.stringify({
+    document:name, signedAt:curSign.ts, signatureFormat:"PAdES (ETSI EN 319 142)",
+    signer:{pid:"eu.europa.ec.eudi.pid.1 (selective: given_name, family_name)"},
+    proof:{type:"DataIntegrityProof",cryptosuite:"ecdsa-2019",verificationMethod:"did:key:z6Mk…#wscd"},
+    validity:"QES — Art. 25 eIDAS"},null,2);
+  $("#verifyOut").innerHTML="";
+}
+function verifyDoc(){
+  $("#verifyOut").innerHTML='<span class="ok">✔ Signature valid</span> — signer identity resolved via EU trusted list; document unmodified; qualified certificate active.';
+  S.signed++;save();$("#statSigned").textContent=S.signed;
+  toast("✍️ Document QES-signed and verified");
+}
+
+/* ═══ SERVICES ═══ */
+const COUNTRIES=[
+  ["all","All countries","🌐"],
+  ["EU","EU-level","🇪🇺"],["DE","Germany","🇩🇪"],["FR","France","🇫🇷"],["IT","Italy","🇮🇹"],
+  ["ES","Spain","🇪🇸"],["NL","Netherlands","🇳🇱"],["PL","Poland","🇵🇱"],["EE","Estonia","🇪🇪"],
+  ["DK","Denmark","🇩🇰"],["PT","Portugal","🇵🇹"],["AT","Austria","🇦🇹"],["SE","Sweden","🇸🇪"],
+  ["IE","Ireland","🇮🇪"],["CZ","Czechia","🇨🇿"],["GR","Greece","🇬🇷"],["HR","Croatia","🇭🇷"]];
+const SVC=[
+  ["EU","Sign a European Citizens' Initiative (ECI)","citizens-initiative.europa.eu"],
+  ["EU","Erasmus+ application & Learning Agreement","erasmus-plus.ec.europa.eu"],
+  ["EU","EHIC — healthcare cover in all states","ec.europa.eu"],
+  ["EU","ETIAS / EES travel status","travel-europe.europa.eu"],
+  ["EU","Europass credentials & diploma supplement","europass.europa.eu"],
+  ["EU","EU Login — one account for Commission portals","ec.europa.eu"],
+  ["DE","BAVARIA.now — 31 Bavarian state services","bayern-portal.de (this repo)"],
+  ["DE","Elterngeld & Kindergeld","familienportal.de"],
+  ["DE","Führungszeugnis (EU-valid extract)","bundesjustizamt.de"],
+  ["FR","Tax return (impots.gouv)","impots.gouv.fr"],
+  ["FR","Carte vitale digital request","ameli.fr"],
+  ["IT","INPS benefits & pension","inps.it"],
+  ["IT","SPID identity — 6,000+ services","spid.gov.it"],
+  ["ES","Cl@ve — social security & taxes","clave.gob.es"],
+  ["NL","DigiD — 700+ public services","digid.nl"],
+  ["PL","mObywatel — documents & services","obywatel.gov.pl"],
+  ["EE","e-Estonia — 99% of state services online","eesti.ee"],
+  ["DK","MitID — public sector sign-in","mitid.dk"],
+  ["PT","Autenticação.gov — mobility & health","autenticacao.gov.pt"],
+  ["AT","oesterreich.gv.at — 500+ services","oesterreich.gv.at"],
+  ["SE","Swedish Agency services (BankID)","skatteverket.se"],
+  ["IE","MyGovID — public services","gov.ie"],
+  ["CZ","eIdentita — public portals","identitaobcana.cz"],
+  ["GR","gov.gr — 1,500+ services","gov.gr"],
+  ["HR","e-Građani (e-Citizens)","gov.hr"]];
+let cSel="all";
+function renderCats(){
+  $("#countryChips").innerHTML=COUNTRIES.map(([id,n,f])=>
+    `<span class="pill" style="cursor:pointer;${cSel===id?'outline:2px solid var(--eu)':''}"
+      onclick="cSel='${id}';renderCats();renderSvc()">${f} ${n}</span>`).join("");
+}
+function renderSvc(){
+  const q=(($("#svcQ").value)||"").toLowerCase();
+  const list=SVC.filter(([c,n])=>(cSel==="all"||cSel===c)&&(n.toLowerCase().includes(q)));
+  $("#svcHead").textContent=cSel==="all"?"All countries":(COUNTRIES.find(c=>c[0]===cSel)[1]+" — "+list.length+" services");
+  $("#svcGrid").innerHTML=list.map(([c,n])=>
+    `<div class="tile" onclick="portalSign('${n.replace(/'/g,"\\'")}')">
+     <span class="ic">${COUNTRIES.find(x=>x[0]===c)[2]}</span><b>${n}</b>
+     <small>Sign-in & application via EURO-Pass (EUDI Wallet)</small></div>`).join("")
+    ||'<p class="muted">No service found.</p>';
+  $("#statSvc").textContent=SVC.length;
+}
+function portalSign(name){
+  const i=PORTALS.findIndex(p=>p[1].includes(name.split("—")[0].trim().slice(0,10)))%PORTALS.length;
+  openSSO(i>=0?i:0);
+  $("#ssoTitle").textContent="Access: "+name;
+}
+
+/* ═══ misc ═══ */
+function wipe(){localStorage.removeItem(LS);location.reload();}
+function chips(){
+  $("#chipId").textContent="🪪 ID: "+(S.id?"verified (PID)":"not set up");
+  $("#chipSign").textContent="✍️ QES: "+S.signed+" signed";
+}
+S.id=true; /* PID assumed verified via EU Login onboarding */
+renderId();renderSSO();renderVault();renderCats();renderSvc();chips();
+</script>
+</body>
+</html>

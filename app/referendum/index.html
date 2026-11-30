@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayern frei? — Volksentscheid BayernExit · Referendum Blueprint</title>
+<style>
+  :root{
+    --blue:#0b62a4; --blue-dark:#084a7d; --light:#e8f2fa; --gold:#d9a441; --crown:#8b5cf6;
+    --ink:#16283b; --paper:#f7fafc; --line:#d3e0ec; --ok:#1c7c3c; --bad:#b91c1c;
+    --radius:14px; --shadow:0 2px 10px rgba(11,98,164,.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--paper); line-height:1.55}
+  header{
+    background:
+      repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.16) 22px 44px),
+      repeating-linear-gradient(45deg, transparent 0 22px, rgba(255,255,255,.16) 22px 44px),
+      linear-gradient(120deg,var(--blue-dark),var(--blue));
+    color:#fff; padding:26px 28px 0;
+  }
+  .brand{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .logo{width:58px;height:58px;border-radius:12px;background:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .logo::before{content:'';position:absolute;inset:5px;
+    background:repeating-linear-gradient(135deg,transparent 0 7px,var(--blue) 7px 14px),
+    repeating-linear-gradient(45deg,transparent 0 7px,var(--blue) 7px 14px);border-radius:8px}
+  h1{font-size:1.65rem}
+  .tagline{font-size:.85rem; opacity:.92}
+  nav{display:flex; gap:4px; margin-top:20px; flex-wrap:wrap}
+  nav button{background:transparent;border:none;color:#dbeaf7;padding:12px 16px;font-size:.93rem;cursor:pointer;border-radius:10px 10px 0 0;font-weight:600}
+  nav button:hover{background:rgba(255,255,255,.10);color:#fff}
+  nav button.active{background:var(--paper);color:var(--blue-dark)}
+  main{max-width:1000px;margin:0 auto;padding:26px 20px 60px}
+  .view{display:none} .view.active{display:block}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+  h2{font-size:1.12rem;color:var(--blue-dark);margin-bottom:10px}
+  h3{font-size:1rem;color:var(--blue-dark);margin:14px 0 6px}
+  .muted{color:#5b7085;font-size:.88rem}
+  .warn{background:#fff7ed;border:1.5px solid #fdba74;border-radius:var(--radius);padding:14px 18px;margin-bottom:18px;font-size:.9rem}
+  .fiction{background:#f5f3ff;border:1.5px solid var(--crown);border-radius:var(--radius);padding:14px 18px;margin-bottom:18px;font-size:.9rem}
+
+  /* ballot */
+  .ballot{border:2.5px solid var(--ink);border-radius:var(--radius);padding:22px;background:#fffef5}
+  .ballot .q{font-size:1.05rem;font-weight:600;margin:10px 0 18px}
+  .choices{display:flex;gap:14px;flex-wrap:wrap}
+  .choice{flex:1;min-width:180px;border:2px solid var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;font-size:1.6rem;font-weight:800;transition:.15s;background:#fff}
+  .choice:hover{border-color:var(--blue)}
+  .choice.ja.sel{border-color:var(--ok);background:#ecfdf3;color:var(--ok)}
+  .choice.nein.sel{border-color:var(--bad);background:#fef2f2;color:var(--bad)}
+  .resbar{height:26px;border-radius:999px;background:#e5edf4;overflow:hidden;margin-top:16px;font-size:.78rem}
+  .resbar>div{height:100%;background:linear-gradient(90deg,var(--ok),#34d399);display:flex;align-items:center;justify-content:flex-end;color:#fff;font-weight:700;padding-right:10px;transition:width .6s}
+  .quorum{margin:8px 0 16px}
+  .qbar{background:#e5edf4;border-radius:999px;height:22px;overflow:hidden;font-size:.75rem}
+  .qbar>div{height:100%;display:flex;align-items:center;color:#fff;font-weight:700;padding-left:10px;transition:width .6s}
+  .qlabel{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px}
+
+  /* timeline */
+  .tl{border-left:3px solid var(--blue);margin:14px 0 4px 8px;padding-left:22px}
+  .tl .ev{position:relative;padding-bottom:18px}
+  .tl .ev::before{content:'';position:absolute;left:-31px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 0 0 2px var(--blue)}
+  .tl b{display:block} .tl small{color:#5b7085}
+
+  /* faq */
+  details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px;background:#fff}
+  summary{cursor:pointer;font-weight:600;color:var(--blue-dark)}
+  details p{margin-top:8px;font-size:.92rem}
+
+  /* king */
+  .royal{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .crown{font-size:5rem;line-height:1;filter:drop-shadow(0 4px 8px rgba(139,92,246,.35))}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--light);color:var(--blue-dark)}
+  .pill{display:inline-block;background:var(--light);color:var(--blue-dark);border-radius:999px;padding:3px 12px;font-size:.75rem;font-weight:600;margin:2px 4px 2px 0}
+  button.act{background:var(--blue);color:#fff;border:none;padding:10px 16px;border-radius:9px;cursor:pointer;font-size:.9rem;font-weight:600}
+  button.act:hover{background:var(--blue-dark)}
+  footer{text-align:center;color:#5b7085;font-size:.8rem;padding:24px}
+  a{color:var(--blue-dark)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>Bayern frei? — Der Volksentscheid</h1>
+      <div class="tagline">Exit Germany · Rejoin the EU as the truly Free State of Bavaria</div>
+    </div>
+  </div>
+  <nav>
+    <button data-v="vote" class="active">🗳️ Stimmzettel</button>
+    <button data-v="quorum">📊 Quoren &amp; Phasen</button>
+    <button data-v="faq">⚖️ Recht &amp; FAQ</button>
+    <button data-v="king">👑 König Hansi I.</button>
+  </nav>
+</header>
+
+<main>
+
+<section id="v-vote" class="view active">
+  <div class="warn">
+    <b>Designstudie.</b> Dies ist ein Prototyp einer hypothetischen Kampagne — kein
+    echtes Volksbegehren und keine amtliche Abstimmung. Rechtsgrundlagen:
+    <a href="../docs/referendum-blueprint.md">referendum-blueprint.md</a>.
+  </div>
+
+  <div class="card">
+    <h2>Der Stimmzettel (Entwurf, Art. 74 BayVerf)</h2>
+    <div class="ballot">
+      <span class="pill">Volksentscheid · Stimmzettel-Entwurf</span>
+      <p class="q">Möchten Sie, dass der Freistaat Bayern die Bundesrepublik Deutschland
+      verlässt und als souveräner <b>„Freistaat Bayern“</b> einen Beitritt zur
+      Europäischen Union nach Artikel 49 EUV beantragt?</p>
+      <div class="choices">
+        <div class="choice ja" id="btnJa" onclick="vote('ja')">JA</div>
+        <div class="choice nein" id="btnNein" onclick="vote('nein')">NEIN</div>
+      </div>
+      <div class="resbar"><div id="resBar" style="width:50%">50%</div></div>
+      <p class="muted" id="resNote" style="margin-top:8px">Simuliertes Ergebnis auf Basis Ihrer Stimmabgabe — verbindlich ist nur der echte Urnengang.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Warum diese Frage so formuliert ist</h2>
+    <ul style="margin-left:18px; font-size:.93rem">
+      <li><b>Ja/Nein-artig</b> — Pflicht nach bayerischem Volksentscheid-Recht</li>
+      <li><b>Materielle Einheit</b> — exit und EU-Beitrittsantrag sind als ein Paket formuliert, da Art. 49 EUV einen Antrag der Regierung des neuen Staates voraussetzt</li>
+      <li><b>Neutral</b> — keine Werbeformulierung, wie es der Landeswahlleiter verlangen würde</li>
+    </ul>
+  </div>
+</section>
+
+<section id="v-quorum" class="view">
+  <div class="card">
+    <h2>Die beiden Hürden (echtes Recht)</h2>
+    <div class="quorum">
+      <div class="qlabel"><span><b>Volksbegehren</b> — Art. 71 ff. BayVerf</span><span id="q1t">0 / 950.000</span></div>
+      <div class="qbar"><div id="q1" style="width:0%;background:linear-gradient(90deg,var(--blue),#60a5fa)">0%</div></div>
+      <p class="muted">10% der Stimmberechtigten (~950.000 Unterschriften) innerhalb von 14 Tagen.</p>
+    </div>
+    <div class="quorum">
+      <div class="qlabel"><span><b>Volksentscheid</b> — Art. 75(1) BayVerf (Verfassungsänderung)</span><span id="q2t">0 / 2.375.000</span></div>
+      <div class="qbar"><div id="q2" style="width:0%;background:linear-gradient(90deg,var(--gold),#fbbf24)">0%</div></div>
+      <p class="muted">Mehrheit der Abstimmenden <b>plus mindestens 25% aller Stimmberechtigten</b> (~2,4 Mio. Ja-Stimmen) — die in der Praxis schwerste Hürde.</p>
+    </div>
+    <button class="act" onclick="simCampaign()">📈 12-Monats-Signaturen-Kampagne simulieren</button>
+  </div>
+
+  <div class="card">
+    <h2>Phasenplan</h2>
+    <div class="tl">
+      <div class="ev"><b>P1 — Petitionszulassung</b><small>Landesinnenministerium prüft Zulässigkeit (3–6 Monate)</small></div>
+      <div class="ev"><b>P2 — Volksbegehren</b><small>10%-Quorum, 14 Tage Sammelfrist, 12+ Monate Vorbereitung</small></div>
+      <div class="ev"><b>P3 — Landtag</b><small>Kann Gegenentwurf stellen; Ministerrats-Position</small></div>
+      <div class="ev"><b>P4 — Volksentscheid</b><small>25%- + Mehrheits-Quorum</small></div>
+      <div class="ev"><b>P5 — Bundeswand</b><small>Grundgesetzänderung: ⅔ Bundestag + ⅔ Bundesrat (Art. 79(2) GG) oder neue Verfassung (Art. 146 GG)</small></div>
+      <div class="ev"><b>P6 — EU-Beitritt</b><small>Antrag nach Art. 49 EUV; einstimmiger Beschluss des Europäischen Rates; Ratifikation in <b>allen</b> Mitgliedstaaten</small></div>
+      <div class="ev"><b>P7 — Übergangsverhandlungen</b><small>Währung, Zollunion mit Rest-Deutschland, Schengen — Gesamtdauer realistisch: 10–20 Jahre</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-faq" class="view">
+  <div class="card">
+    <h2>Recht &amp; FAQ — die ehrlichen Antworten</h2>
+    <details>
+      <summary>Kann ein Bundesland Deutschland überhaupt verlassen?</summary>
+      <p>Nicht einseitig. Das BVerfG (Lissabon-Urteil, BVerfGE 123, 267) und der 2+4-Vertrag
+      gehen vom Fortbestand Deutschlands aus; den Ländern fehlt ein Sezessionsrecht. Es braucht
+      eine Grundgesetzänderung mit Zweidritteln in Bundestag <i>und</i> Bundesrat — und im
+      Bundesrat sitzen … die Länder.</p>
+    </details>
+    <details>
+      <summary>Reicht ein Ja beim Volksentscheid aus?</summary>
+      <p>Nein. Es erzeugt nur ein <b>bayerisches Verfassungsmandat</b>. Danach folgen
+      Bundesverfassungsänderung, EU-Beitrittsverfahren (Einstimmigkeit, inkl. Deutschlands Stimme)
+      und Ratifikation in allen Mitgliedstaaten.</p>
+    </details>
+    <details>
+      <summary>Was bleibt automatisch?</summary>
+      <p>Nichts — aber vieles ist verhandelbar: Euromitgliedschaft (Übergangsmitgliedschaft im
+      Währungskursmechanismus), Schengen, Zollunion mit Rest-Deutschland, Sitz der EU-Institutionen
+      bleibt unberührt.</p>
+    </details>
+    <details>
+      <summary>Gibt es Präzedenzfälle?</summary>
+      <p>Grönland trat 1985 aus der EWG aus (Vertrag), Algerien 1962 mit der Unabhängigkeit, das
+      Vereinigte Königreich 2020 als Mitgliedstaat. Der Fall „neuer Staat nach Gebietsverkleinerung
+      eines Mitgliedstaats“ existiert noch nie — Bayern wäre der erste.</p>
+    </details>
+    <details>
+      <summary>Wie realistisch ist das Quorum von 25%?</summary>
+      <p>Das ist der historische Knackpunkt: Umfragen zur bayerischen Sezession liegen historisch
+      im niedrigen einstelligen bis niedrigen zweistelligen Bereich. Ohne jahrelange
+      Mehrheitsbildung scheitert es an Art. 75(1) BayVerf — vor allen Rechtsfragen.</p>
+    </details>
+  </div>
+</section>
+
+<section id="v-king" class="view">
+  <div class="fiction">
+    <b>👑 Spekulative Fiktion.</b> Bayern ist als Land eine parlamentarische Republik
+    (Art. 2 BayVerf: „Freistaat“). Eine Monarchie hätte keinerlei Rechtsgrundlage —
+    dieser Abschnitt ist ein gedankliches Experiment für die Kampagnen-Website.
+  </div>
+
+  <div class="card">
+    <h2>Seine Majestät Hansi I., König von Bayern — durch die Gnade des Volkes</h2>
+    <div class="royal">
+      <div class="crown">👑</div>
+      <div style="flex:1;min-width:280px">
+        <table>
+          <tbody>
+            <tr><th>Rolle</th><td>Zeremonielles Staatsoberhaupt · Hüter der Verfassung · Erster Vorsitzender des Oktoberfestes</td></tr>
+            <tr><th>Eid</th><td>„Dem Land Treue, dem Volk Diener, dem Bier Wirt.“</td></tr>
+            <tr><th>Befugnisse</th><td>Keine bindenden. Ein einziges Recht: Gesetze <b>einmal</b> mit einer Anmerkung im Dialekt zurückgeben zu dürfen</td></tr>
+            <tr><th>Residenz</th><td>Residenz München — voll öffentlich zugänglich mit BAYERNPASS 📱</td></tr>
+            <tr><th>Nachfolge</th><td>Wahl alle 10 Jahre — eine <b>widerrufliche, meritokratische Krone</b></td></tr>
+            <tr><th>Erster Erlass</th><td>Staatsfeiertage: Maibaum-Tag, Patrozinien und die beiden Oktoberfest-Wochen</td></tr>
+          </tbody>
+        </table>
+        <h3>Königliches Wirtschaftsprogramm</h3>
+        <span class="pill">Brezel-Krümmungsstandard (Dehnungsindex ≥ 4,7)</span>
+        <span class="pill">Weißwurst-Qualitätsaudit (universell)</span>
+        <span class="pill">Leberkässemmel-Preisstabilitätsmandat</span>
+        <span class="pill">Dirndl- &amp; Lederhosen-Klimaneutralität</span>
+        <h3>Warum ein widerruflicher gewählter König?</h3>
+        <p class="muted">Die Verfassungsfiktion löst das klassische Monarchie-Paradox:
+        Legitimität ohne Verfestigung. Ein alle zehn Jahre abwählbarer König ist ein
+        Staatsoberhaupt mit der Würde der Tradition und null Autokratie-Risiko —
+        und das Tourismusmarketing schreibt sich von selbst.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  BayernExit — Referendum Blueprint · Designstudie, keine amtliche Kampagne ·
+  Rechtliche Grundlagen: <a href="../docs/referendum-blueprint.md">docs/referendum-blueprint.md</a> ·
+  Schwesterprojekt: <a href="../index.html">BAYERNPASS Wallet</a>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+let voted=false;
+function vote(v){
+  if(voted) return; voted=true;
+  $("#btn"+(v==='ja'?'Ja':'Nein')).classList.add('sel');
+  const yes = v==='ja' ? 63 : 39;
+  const bar=$("#resBar");
+  bar.style.width=yes+'%'; bar.textContent=yes+'% JA';
+  $("#resNote").innerHTML = v==='ja'
+    ? '✅ <b>Simuliertes Ergebnis: Ja.</b> Damit bestünde ein bayerisches Verfassungsmandat — die Bundes- und EU-Wand (siehe Tab „Recht &amp; FAQ") bliebe.'
+    : '❌ <b>Simuliertes Ergebnis: Nein.</b> Status quo bleibt. Fiktion adjustiert: König Hansi I. bleibt Privatmann mit sehr gutem Biergarten.';
+}
+function simCampaign(){
+  let s=0; const target1=950000, target2=2375000;
+  const t=setInterval(()=>{
+    s+=Math.round(32000+Math.random()*45000);
+    if(s>target2*1.15){s=Math.round(target2*1.15); clearInterval(t);}
+    const p1=Math.min(100,s/target1*100), p2=Math.min(100,s/target2*100);
+    $("#q1").style.width=p1+'%'; $("#q1").textContent=Math.round(p1)+'%';
+    $("#q1t").textContent=s.toLocaleString('de-DE')+' / 950.000';
+    $("#q2").style.width=p2+'%'; $("#q2").textContent=Math.round(p2)+'%';
+    $("#q2t").textContent=s.toLocaleString('de-DE')+' / 2.375.000';
+    if(!t._q1done && s>=target1){ t._q1done=true; $("#q1t").textContent+=' ✅'; }
+    if(!t._q2done && s>=target2){ t._q2done=true; $("#q2t").textContent+=' ✅'; }
+  },120);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $("#v-"+b.dataset.v).classList.add('active');
+});
+</script>
+</body>
+</html>
