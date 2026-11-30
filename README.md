@@ -14,7 +14,8 @@ pipeline within the EU framework.
 
 | Path | Description |
 |---|---|
-| `app/index.html` | Self-contained interactive prototype (no build step, no network) |
+| `app/index.html` | BAYERNPASS wallet prototype (original, no build step, no network) |
+| `app/bavaria-now/index.html` | **BAVARIA.now** — unified running app: wallet + referendum + EUROPASS + crown |
 | `app/referendum/index.html` | Interactive referendum campaign prototype (BayernExit) |
 | `docs/architecture.md` | ARF v3.0.0-aligned architecture: roles, trust model, HLR mapping |
 | `docs/europass-mapping.md` | Bavarian qualifications → Europass Digital Credentials (EDC) |
@@ -23,7 +24,20 @@ pipeline within the EU framework.
 
 ## Quick start
 
-Open `app/index.html` in any modern browser. No server, no dependencies.
+### BAVARIA.now (the running app)
+
+Open `app/bavaria-now/index.html` in any modern browser — no server, no build,
+no network. All state stays in your browser's localStorage.
+
+- **Start** — live dashboard: wallet status, signature counter, days to the ECI-UBI collection start
+- **Wallet** — BAYERNPASS: 3 personas, Bavarian attestations, selective disclosure, zero-knowledge age check
+- **Referendum** — BayernExit ballot with persisted vote, quorum tracker, campaign simulation
+- **EUROPASS** — issue a Europass Digital Credential (EDC v5) into the wallet
+- **Krone** — King Hansi I. (fictional), decadal revocable monarchy election
+- **Recht** — honest legal FAQ + local-data wipe
+
+Optional: host it anywhere static (GitHub Pages: *Settings → Pages → deploy from
+branch*) and it becomes an installable home-screen app on phones.
 
 - Pick one of three personas
 - Receive Bavarian attestations (PID, Fahrerlaubnis, Ehrenamtskarte, Familienpass, Jagdschein)
